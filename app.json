@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Christoffel Menu",
+    "slug": "christoffel-menu",
+    "platforms": ["ios", "android", "web"],
+  "version": "1.0.0",
+  "sdkVersion": "54.0.0",
+    "orientation": "portrait",
+    "entryPoint": "node_modules/expo/AppEntry.js"
+  }
+}
