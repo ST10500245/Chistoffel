@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, StyleSheet, ScrollView, Text, SafeAreaView, Image, TextInput, TouchableOpacity, Modal, Pressable } from 'react-native';
+import { View, StyleSheet, ScrollView, Text, SafeAreaView, Image, TextInput, TouchableOpacity, Modal, Pressable, Switch } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 
 import { StatusBar } from 'expo-status-bar';
@@ -109,20 +109,29 @@ export default function App() {
     <SafeAreaView style={styles.container}>
       {/* Header with brand and toggle */}
       <View style={styles.header}>
-        <Image source={{ uri: 'https://images.unsplash.com/photo-1528731708534-816fe59f90a0?q=80&w=200&auto=format&fit=crop' }} style={styles.logo} />
+        <Image source={require('./components/img/chef.png')} style={styles.logo} />
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.brandName}>Welcome to Christoffel</Text>
           <Text style={styles.slogan}>Enjoy a curated menu, crafted with love by our chefs. Bon appétit!</Text>
         </View>
-        <TouchableOpacity style={styles.toggle} onPress={() => setChefMode(m => !m)}>
-          <Text style={styles.toggleText}>{chefMode ? '👨‍🍳 Chef Mode: Manage the Menu' : '🍽️ Guest Mode: Browse the Menu'}</Text>
-        </TouchableOpacity>
+        <View style={styles.modeWrap}>
+          <Text style={styles.modeLabel}>{chefMode ? 'Chef' : 'Guest'}</Text>
+          <Switch value={chefMode} onValueChange={setChefMode} />
+        </View>
       </View>
 
       {/* Search + categories (Client mode only) */}
       {!chefMode && (
         <View style={styles.controls}>
-          <TextInput placeholder="What are you craving? Search for a dish or category..." value={search} onChangeText={setSearch} style={styles.search} />
+          <View style={styles.searchWrap}>
+            <Text style={styles.searchWatermark}>Search Menu</Text>
+            <TextInput
+              placeholder="Search Menu"
+              value={search}
+              onChangeText={setSearch}
+              style={styles.search}
+            />
+          </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoriesRow}>
             {categories.map(cat => {
               const active = cat === selectedCategory;
@@ -179,30 +188,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderBottomWidth: 1,
     borderColor: '#eee',
-    position: 'relative',
     paddingHorizontal: 16,
   },
   logo: { width: 56, height: 56, borderRadius: 10, backgroundColor: '#eee' },
   brandName: { fontSize: 22, fontWeight: '800' },
   slogan: { color: '#666', marginTop: 2 },
-  toggle: {
-    position: 'absolute',
-    right: 16,
-    top: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#eaeaea',
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  toggleText: {
-    marginLeft: 6,
-    fontSize: 15,
-    color: '#333',
-  },
+  modeWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  modeLabel: { marginRight: 6, fontSize: 14, color: '#333' },
   controls: { paddingHorizontal: 16, paddingBottom: 8 },
-  search: { backgroundColor: '#f2f2f2', padding: 10, borderRadius: 8, marginTop: 8 },
+  searchWrap: { position: 'relative', marginTop: 8 },
+  searchWatermark: {
+    position: 'absolute',
+    left: 12,
+    top: 10,
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#000',
+    opacity: 0.06,
+  },
+  search: { backgroundColor: 'rgba(242,242,242,0.92)', padding: 10, borderRadius: 8 },
   categoriesRow: { paddingVertical: 10 },
   catPill: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#f2f2f2', marginRight: 8 },
   catPillActive: { backgroundColor: '#333' },

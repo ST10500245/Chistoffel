@@ -1,71 +1,63 @@
-# Christoffel Menu — Expo migration helper
+# Christoffel — Menu app (Web + Native)
 
-This repository contains a web React app and added minimal Expo configuration so you can run a native preview in Expo Go.
+Christoffel is a simple menu app that works on the web and on mobile (via Expo). Guests can browse and filter dishes; chefs get a dedicated space to add, edit, and remove items.
 
-What I added
-- `package.json` — scripts to start Expo and basic dependencies (you'll need to run npm install).
-- `app.json` — Expo manifest.
-- `tsconfig.json` — TypeScript settings for VS Code / Expo.
-- `App.native.tsx` — minimal React Native entry that shows sample items. This is intentionally small so you can get started in Expo Go quickly.
+## What I added 
 
-Important notes
-- The existing UI components under `components/` are built for web (use HTML, Tailwind classes, etc.). Running them in React Native requires porting them to use React Native primitives (`View`, `Text`, `Image`, Stylesheets) and removing web-only libraries.
-- For a fast native preview, use `App.native.tsx`. For web, keep using `App.tsx`.
+- Separated screens for clarity and focus:
+	- Home: see the full menu.
+	- Filter by Course: quickly find dishes by course and search.
+	- Chef Management: add, edit, and remove items in a focused workspace.
+polished forms: clearer labels, friendlier placeholders.
+fields (web and native) so it’s obvious where to type.
+- Branding: a chef logo appears in the header (local asset), for a touch of personality.
+- Categories on cards: each dish now shows its course at-a-glance.
+- Shared data utilities: categories and seed items are centralized for consistency.
+- Native polish: a minimal guest/chef experience in `App.native.tsx` with search, categories, and local logo.
 
-Quick start (PowerShell)
+## Screens and flows
 
-1. Install dependencies:
+- Home
+	- Shows the complete menu with tasteful sections and cards.
+- Filter by Course (Guests)
+	- Tabs and search help guests browse by course (“Appetizers”, “Main Courses”, “Desserts”, “Beverages”).
+- Chef Management
+	- Add new dishes or edit existing ones using a friendly form (name, description, price, course, optional image, dietary tags).
+	- Remove items you no longer serve. Changes persist in app state.
 
-```powershell
-npm install
-```
+## Key components and modules
 
-2. Start Expo (Metro) and open Expo Dev Tools:
+- `screens/` — `HomeScreen.tsx`, `FilterScreen.tsx`, `ChefScreen.tsx`
+- `data/initialMenuItems.ts` — seed menu items used by the app shell
+- `data/categories.ts` — single source of truth for the course list
+- `AddItemDialog.tsx` — add/edit dish dialog with humanized copy and course dropdown
+- `MenuDisplay.tsx` — guest-facing menu with tabs and search (now with “Search Menu” hint)
+- `MenuManagement.tsx` — chef-facing management view (add/edit/delete, search, tabs)
+- `MenuItemCard.tsx` — shows dish info with a course badge and optional edit/delete controls
+- `components/img/ImageWithFallback.tsx` — resilient image with a fallback placeholder
+- `components/img/chef.png` — the local logo used in headers
+- `types/images.d.ts` — allows importing image modules in TypeScript
 
-```powershell
-npm start
-```
 
-Upgrade to Expo SDK 54 (recommended)
+## Native experience 
 
-If you want to perform the official upgrade flow (this will update packages and config automatically), run the Expo upgrade command. Run these in PowerShell from the project root.
+- Header uses the local chef logo: `require('./components/img/chef.png')`.
+- Toggle between Guest and Chef modes.
+- Chef view includes search with the same watermark and a list you can edit or prune.
 
-```powershell
-# Install the Expo CLI runner (optional but recommended)
-npx expo --version; if ($LASTEXITCODE -ne 0) { npm i -g expo-cli }
+## Changelog (latest)
 
-# Run the interactive upgrade helper which suggests compatible versions
-npx expo upgrade 54.0.0
+- New screen-based navigation with separate screens (Home, Filter by Course, Chef Management).
+- Centralized menu seed data in `data/initialMenuItems.ts` and a shared course list in `data/categories.ts`.
+- add/edit flow in `AddItemDialog` with a friendly “Course” dropdown.
+- Branding: local chef logo in headers
+- Native parity: guest and chef views show the same search hints; header uses the local logo.
 
-# Install remaining dependencies
-npm install
-```
+Changed
 
-Notes:
-- The `npx expo upgrade` command will attempt to update `package.json` and native configs. Review changes before committing.
-- After upgrading, run `npm start` and test on Expo Go. If native builds are required, follow the prompts or run `npm run android` / `npm run ios`.
+- Refactored app shells (`App.web.tsx` and `App.tsx`) to use separate screens and keep items in app-level state.
+- Reused `MenuDisplay` on Home and Filter flows; tabs mirror the shared course list.
+- Switched the web logo source to the local `components/img/chef.png` and added image module types.
+- Chef Management (native) gained a search bar with the same “Search Menu” hint and filtering.
 
-Final checklist to complete the upgrade:
 
-1. Commit or stash your changes: `git add -A; git commit -m "pre-upgrade backup"`
-2. Run the interactive upgrade: `npx expo upgrade 54.0.0`
-3. Install dependencies: `npm install`
-4. Clear Metro cache and start: `expo start -c`
-5. Run and test on device/emulator: `npm run android` / `npm run ios`
-
-If you want me to apply the `npx expo upgrade` changes and adjust other packages to match SDK 54 automatically, tell me to proceed and I'll run the edits and validation steps in the repository.
-
-3. Open the project in Expo Go (mobile):
-- Scan the QR code shown in the Expo Dev Tools or in the terminal.
-
-4. Run on Android/iOS simulators (requires native toolchains):
-
-```powershell
-npm run android
-npm run ios
-```
-
-Porting next steps
-- Convert components under `components/` to React Native.
-- Replace Tailwind classes with StyleSheet or a RN-tailwind solution.
-- Use `react-native-svg` or `@expo/vector-icons` instead of `lucide-react` for icons in native.

@@ -34,7 +34,14 @@ export function MenuItemCard({ item, isEditing = false, onEdit, onDelete }: Menu
       )}
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-2">
-          <h3 className="line-clamp-1">{item.name}</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="line-clamp-1">{item.name}</h3>
+            {item.category ? (
+              <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">
+                {item.category}
+              </Badge>
+            ) : null}
+          </div>
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground">${item.price}</span>
             {isEditing && (
@@ -49,12 +56,12 @@ export function MenuItemCard({ item, isEditing = false, onEdit, onDelete }: Menu
                 </Button>
                 <Button
                   size="sm"
-                  variant="ghost"
+                 variant="ghost"
                   onClick={() => onDelete?.(item.id)}
                   className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
-                </Button>
+              </Button>
               </div>
             )}
           </div>

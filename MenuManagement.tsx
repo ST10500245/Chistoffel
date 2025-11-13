@@ -5,13 +5,14 @@ import { Input } from "./components/ui/input";
 import { Search, Plus } from "lucide-react";
 import { MenuItemCard, MenuItem } from "./MenuItemCard";
 import { AddItemDialog } from "./AddItemDialog";
+import { categories as CATEGORY_LIST } from "./data/categories";
 
 interface MenuManagementProps {
   menuItems: MenuItem[];
   onUpdateItems: (items: MenuItem[]) => void;
 }
 
-const categories = ["All", "Appetizers", "Main Courses", "Desserts", "Beverages"];
+const categories = ["All", ...CATEGORY_LIST];
 
 export function MenuManagement({ menuItems, onUpdateItems }: MenuManagementProps) {
   const [searchTerm, setSearchTerm] = useState("");
@@ -63,8 +64,8 @@ export function MenuManagement({ menuItems, onUpdateItems }: MenuManagementProps
       {/* Header */}
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <div>
-          <h1>Menu Management</h1>
-          <p className="text-muted-foreground">Manage your culinary offerings</p>
+          <h1>Chef’s Menu</h1>
+          <p className="text-muted-foreground">Curate and refine your menu with ease</p>
         </div>
         
         <AddItemDialog onAddItem={handleAddItem} />
@@ -72,12 +73,19 @@ export function MenuManagement({ menuItems, onUpdateItems }: MenuManagementProps
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        {/* Decorative background hint behind the search input */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 flex items-center justify-center text-muted-foreground/25 text-sm sm:text-base z-0"
+        >
+          Search Menu
+        </div>
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
         <Input
-          placeholder="Search menu items..."
+          placeholder="Search Menu..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-10"
+          className="relative z-10 pl-10"
         />
       </div>
 
@@ -99,7 +107,7 @@ export function MenuManagement({ menuItems, onUpdateItems }: MenuManagementProps
             {filteredItems.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-muted-foreground mb-4">
-                  {searchTerm ? "No items match your search." : "No menu items in this category yet."}
+                  {searchTerm ? "No dishes match your search." : "No dishes in this category yet."}
                 </p>
                 <AddItemDialog 
                   onAddItem={handleAddItem}

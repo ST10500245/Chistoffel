@@ -4,12 +4,13 @@ import { MenuItemCard, MenuItem } from "./MenuItemCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/ui/tabs";
 import { Input } from "./components/ui/input";
 import { ImageWithFallback } from "./components/img/ImageWithFallback";
+import { categories as CATEGORY_LIST } from "./data/categories";
 
 interface MenuDisplayProps {
   menuItems: MenuItem[];
 }
 
-const categories = ["All", "Appetizers", "Main Courses", "Desserts", "Beverages"];
+const categories = ["All", ...CATEGORY_LIST];
 
 export function MenuDisplay({ menuItems }: MenuDisplayProps) {
   const [searchTerm, setSearchTerm] = useState("");
@@ -53,12 +54,19 @@ export function MenuDisplay({ menuItems }: MenuDisplayProps) {
       <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
         {/* Search */}
         <div className="relative max-w-md mx-auto">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          {/* Decorative background hint behind the search input */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-0 flex items-center justify-center text-muted-foreground/25 text-sm sm:text-base z-0"
+          >
+            Search Menu
+          </div>
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
           <Input
-            placeholder="Search our menu..."
+            placeholder="Search Menu..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 bg-white/80 backdrop-blur-sm"
+            className="relative z-10 pl-10 bg-white/80 backdrop-blur-sm"
           />
         </div>
 
@@ -78,7 +86,7 @@ export function MenuDisplay({ menuItems }: MenuDisplayProps) {
                 <div className="text-center py-12">
                   <ChefHat className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
                   <p className="text-muted-foreground text-lg">
-                    {searchTerm ? "No dishes match your search." : "No items available in this category."}
+                    {searchTerm ? "No dishes match your search." : "No dishes in this category yet."}
                   </p>
                 </div>
               ) : (

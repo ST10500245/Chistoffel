@@ -24,7 +24,10 @@ export function MenuDisplay({ menuItems }: { menuItems: MenuItem[] }) {
           ) : null}
           <View style={styles.cardContent}>
             <Text style={styles.title}>{item.name}</Text>
-            {item.description ? <Text style={styles.desc}>{item.description}</Text> : null}
+          {item.category ? (
+           <Text style={styles.category}>{item.category}</Text>
+           ) : null}
+         {item.description ? <Text style={styles.desc}>{item.description}</Text> : null}
             {typeof item.price === 'number' ? <Text style={styles.price}>${item.price}</Text> : null}
           </View>
         </View>
@@ -39,6 +42,7 @@ const styles = StyleSheet.create({
   image: { width: '100%', height: 160, backgroundColor: '#eee' },
   cardContent: { padding: 10 },
   title: { fontSize: 16, fontWeight: '700' },
+  category: { marginTop: 2, color: '#666', fontSize: 12, textTransform: 'uppercase' },
   desc: { color: '#444', marginTop: 6 },
   price: { marginTop: 8, fontWeight: '700' },
 });

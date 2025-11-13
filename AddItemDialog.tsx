@@ -1,26 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { MenuItem } from "./MenuItemCard";
-
-// Minimal local stubs for ui components to avoid missing-module/type declaration errors.
-// These are lightweight placeholders you can replace with your real ui components later.
-export const Dialog = ({ open, onOpenChange, children }: any) => <div>{children}</div>;
-export const DialogTrigger = ({ asChild, children }: any) => <>{children}</>;
-export const DialogContent = ({ children, className }: any) => <div className={className}>{children}</div>;
-export const DialogHeader = ({ children }: any) => <div>{children}</div>;
-export const DialogTitle = ({ children }: any) => <h2>{children}</h2>;
-
-export const Button = ({ children, ...props }: any) => <button {...props}>{children}</button>;
-export const Input = (props: any) => <input {...props} />;
-export const Textarea = (props: any) => <textarea {...props} />;
-
-export const Select = ({ children }: any) => <div>{children}</div>;
-export const SelectTrigger = ({ children }: any) => <div>{children}</div>;
-export const SelectValue = ({ placeholder }: any) => <span>{placeholder}</span>;
-export const SelectContent = ({ children }: any) => <div>{children}</div>;
-export const SelectItem = ({ children, ...props }: any) => <div {...props}>{children}</div>;
-
-export const Badge = ({ children, className, onClick }: any) => <span className={className} onClick={onClick}>{children}</span>;
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./components/ui/dialog";
+import { Button } from "./components/ui/button";
+import { Input } from "./components/ui/input";
+import { Textarea } from "./components/ui/textarea";
+import { Badge } from "./components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./components/ui/select";
+import { categories as CATEGORY_LIST } from "./data/categories";
 
 interface AddItemDialogProps {
   onAddItem: (item: Omit<MenuItem, 'id'>) => void;
@@ -29,7 +16,6 @@ interface AddItemDialogProps {
   trigger?: React.ReactNode;
 }
 
-const categories = ["Appetizers", "Main Courses", "Desserts", "Beverages"];
 const dietaryOptions = ["Vegetarian", "Vegan", "Gluten-Free", "Dairy-Free", "Keto", "Paleo"];
 
 export function AddItemDialog({ onAddItem, editItem, onEditComplete, trigger }: AddItemDialogProps) {
@@ -40,6 +26,19 @@ export function AddItemDialog({ onAddItem, editItem, onEditComplete, trigger }: 
   const [category, setCategory] = useState(editItem?.category || "");
   const [dietary, setDietary] = useState<string[]>(editItem?.dietary || []);
   const [image, setImage] = useState(editItem?.image || "");
+
+  // Auto-open and prefill when an edit item is supplied
+  useEffect(() => {
+    if (editItem) {
+      setName(editItem.name || "");
+      setDescription(editItem.description || "");
+      setPrice(editItem.price?.toString() || "");
+      setCategory(editItem.category || "");
+      setDietary(editItem.dietary || []);
+      setImage(editItem.image || "");
+      setOpen(true);
+    }
+  }, [editItem]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,18 +83,18 @@ export function AddItemDialog({ onAddItem, editItem, onEditComplete, trigger }: 
         {trigger || (
           <Button>
             <Plus className="h-4 w-4 mr-2" />
-            Add Menu Item
+            Add a new dish
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{editItem ? "Edit Menu Item" : "Add New Menu Item"}</DialogTitle>
+          <DialogTitle>{editItem ? "Update this dish" : "Add a new dish"}</DialogTitle>
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block mb-2">Dish Name</label>
+            <label className="block mb-2">Dish name</label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -109,32 +108,32 @@ export function AddItemDialog({ onAddItem, editItem, onEditComplete, trigger }: 
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe the dish, ingredients, and preparation..."
+              placeholder="Tell guests what makes it special — ingredients, technique, flavors…"
               required
               rows={3}
             />
           </div>
 
           <div>
-            <label className="block mb-2">Price ($)</label>
+            <label className="block mb-2">Price (USD)</label>
             <Input
               type="number"
               step="0.01"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              placeholder="0.00"
+              placeholder="e.g., 18.00"
               required
             />
           </div>
 
           <div>
-            <label className="block mb-2">Category</label>
-            <Select value={category} onValueChange={setCategory} required>
+            <label className="block mb-2">Course</label>
+            <Select value={category} onValueChange={(v) => setCategory(v)}>
               <SelectTrigger>
-                <SelectValue placeholder="Select category" />
+                <SelectValue placeholder="Select a course" />
               </SelectTrigger>
               <SelectContent>
-                {categories.map((cat) => (
+                {CATEGORY_LIST.map((cat) => (
                   <SelectItem key={cat} value={cat}>
                     {cat}
                   </SelectItem>
@@ -148,12 +147,12 @@ export function AddItemDialog({ onAddItem, editItem, onEditComplete, trigger }: 
             <Input
               value={image}
               onChange={(e) => setImage(e.target.value)}
-              placeholder="https://example.com/image.jpg"
+              placeholder="Paste a delicious image link — optional"
             />
           </div>
 
           <div>
-            <label className="block mb-2">Dietary Information</label>
+            <label className="block mb-2">Dietary info</label>
             <div className="flex flex-wrap gap-2">
               {dietaryOptions.map((option) => (
                 <Badge
@@ -172,11 +171,11 @@ export function AddItemDialog({ onAddItem, editItem, onEditComplete, trigger }: 
           </div>
 
           <div className="flex gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} className="flex-1">
+            <Button type="button" variant="outline" onClick={() => { setOpen(false); onEditComplete?.(); }} className="flex-1">
               Cancel
             </Button>
             <Button type="submit" className="flex-1">
-              {editItem ? "Update" : "Add"} Item
+              {editItem ? "Save changes" : "Add to menu"}
             </Button>
           </div>
         </form>
